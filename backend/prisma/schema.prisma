@@ -1,0 +1,198 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("ADMIN") // ADMIN, CASHIER
+  tenantId     String   @default("default-tenant") // Prep for multi-tenancy
+  sales        Sale[]
+  reservationFolders ReservationFolder[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ProductFamily {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  label     String
+  isActive  Boolean   @default(true)
+  tenantId  String    @default("default-tenant")
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id        String        @id @default(uuid())
+  code      String        @unique
+  label     String
+  priceTtc  Float
+  isActive  Boolean       @default(true)
+  familyId  String
+  family    ProductFamily @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  tenantId  String        @default("default-tenant")
+  saleLines SaleLine[]
+  reservationItems ReservationFolderItem[]
+  sessions  Session[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model Sale {
+  id         String     @id @default(uuid())
+  saleNumber String     @unique // e.g., SALE-20260610-0001
+  date       DateTime   @default(now())
+  totalTtc   Float
+  totalHt    Float
+  userId     String
+  user       User       @relation(fields: [userId], references: [id])
+  tenantId      String      @default("default-tenant")
+  paymentModeId String
+  paymentMode   PaymentMode @relation(fields: [paymentModeId], references: [id])
+  saleLines     SaleLine[]
+  createdAt     DateTime    @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model SaleLine {
+  id        String   @id @default(uuid())
+  saleId    String
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id])
+  quantity  Int
+  unitPrice Float    // Snapshot of the priceTtc at sale time
+  totalTtc  Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PaymentMode {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  label     String
+  isActive  Boolean  @default(true)
+  tenantId  String   @default("default-tenant")
+  sales     Sale[]
+  reservationPayments ReservationPayment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Room {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  label     String
+  tenantId  String    @default("default-tenant")
+  isActive  Boolean   @default(true)
+  sessions  Session[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Session {
+  id          String     @id @default(uuid())
+  label       String
+  date        DateTime
+  gauge       Int
+  soldTickets Int        @default(0)
+  productId   String
+  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  roomId      String
+  room        Room       @relation(fields: [roomId], references: [id])
+  tenantId    String     @default("default-tenant")
+  isActive    Boolean    @default(true)
+  saleLines   SaleLine[]
+  reservationItems ReservationFolderItem[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  lastName  String
+  firstName String
+  email     String?
+  phone     String?
+  company   String?
+  notes     String?
+  tenantId  String   @default("default-tenant")
+  folders   ReservationFolderContact[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, lastName, firstName])
+  @@index([tenantId, email])
+  @@index([tenantId, phone])
+}
+
+model ReservationFolder {
+  id          String                  @id @default(uuid())
+  number      String                  @unique
+  status      String                  @default("BROUILLON")
+  notes       String?
+  tenantId    String                  @default("default-tenant")
+  createdById String
+  createdBy   User                    @relation(fields: [createdById], references: [id])
+  contacts    ReservationFolderContact[]
+  items       ReservationFolderItem[]
+  payments    ReservationPayment[]
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, number])
+}
+
+model ReservationFolderContact {
+  id        String            @id @default(uuid())
+  folderId  String
+  contactId String
+  isPrimary Boolean           @default(false)
+  folder    ReservationFolder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  contact   Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+
+  @@unique([folderId, contactId])
+}
+
+model ReservationFolderItem {
+  id        String            @id @default(uuid())
+  folderId  String
+  productId String
+  sessionId String?
+  quantity  Int
+  unitPrice Float
+  totalTtc  Float
+  folder    ReservationFolder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  product   Product           @relation(fields: [productId], references: [id])
+  session   Session?          @relation(fields: [sessionId], references: [id])
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model ReservationPayment {
+  id            String            @id @default(uuid())
+  folderId      String
+  paymentModeId String
+  amount        Float
+  paidAt        DateTime          @default(now())
+  reference     String?
+  note          String?
+  folder        ReservationFolder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  paymentMode   PaymentMode       @relation(fields: [paymentModeId], references: [id])
+  createdAt     DateTime          @default(now())
+
+  @@index([folderId, paidAt])
+}

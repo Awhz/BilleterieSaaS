@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+/* Light Theme Glassmorphism */
+.glass-panel {
+  @apply bg-white/80 backdrop-blur-md border border-slate-200 shadow-xl shadow-slate-100/50;
+}
+
+.glass-card {
+  @apply bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-brand-300 hover:shadow-md hover:shadow-slate-100/50;
+}
+
+.glass-input {
+  @apply bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all duration-200 outline-none rounded-lg text-slate-900;
+}
+
+/* Minimalist light scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-delay-100 { animation-delay: 100ms; }
+.anim-delay-200 { animation-delay: 200ms; }
+.anim-delay-300 { animation-delay: 300ms; }
