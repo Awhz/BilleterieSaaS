@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import db from '../services/db';
-import { authMiddleware } from '../middlewares/auth';
+import { authMiddleware, permissionMiddleware } from '../middlewares/auth';
 import { z } from 'zod';
 
 const router = Router();
@@ -14,6 +14,14 @@ const productSchema = z.object({
 });
 
 router.use(authMiddleware);
+
+// Only allow write requests if the user has accessParametrage permission
+router.use((req, res, next) => {
+  if (req.method !== 'GET') {
+    return permissionMiddleware('accessParametrage')(req, res, next);
+  }
+  next();
+});
 
 // GET all products (scoped by tenant, includes family info)
 router.get('/', async (req, res, next) => {

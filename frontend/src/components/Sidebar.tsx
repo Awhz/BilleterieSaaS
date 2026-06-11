@@ -25,25 +25,31 @@ export const Sidebar: React.FC = () => {
       to: '/',
       label: 'Tableau de bord',
       icon: LayoutDashboard,
-      roles: ['ADMIN', 'CASHIER']
+      visible: true
     },
     {
       to: '/caisse',
       label: 'Caisse POS',
       icon: Calculator,
-      roles: ['ADMIN', 'CASHIER']
+      visible: !user || user.role === 'ADMIN' || user.accessCaisse
     },
     {
       to: '/reservations',
-      label: 'Reservations',
+      label: 'Réservations',
       icon: Archive,
-      roles: ['ADMIN', 'CASHIER']
+      visible: !user || user.role === 'ADMIN' || user.accessReservations
     },
     {
       to: '/contacts',
       label: 'Contacts',
       icon: ContactRound,
-      roles: ['ADMIN', 'CASHIER']
+      visible: !user || user.role === 'ADMIN' || user.accessReservations
+    },
+    {
+      to: '/users',
+      label: 'Utilisateurs & Droits',
+      icon: UserIcon,
+      visible: !user || user.role === 'ADMIN'
     }
   ];
 
@@ -51,37 +57,32 @@ export const Sidebar: React.FC = () => {
     {
       to: '/param/families',
       label: 'Familles de produits',
-      icon: Layers,
-      roles: ['ADMIN']
+      icon: Layers
     },
     {
       to: '/param/products',
       label: 'Produits',
-      icon: ShoppingBag,
-      roles: ['ADMIN']
+      icon: ShoppingBag
     },
     {
       to: '/param/payment-modes',
       label: 'Modes de règlement',
-      icon: CreditCard,
-      roles: ['ADMIN']
+      icon: CreditCard
     },
     {
       to: '/param/rooms',
       label: 'Salles',
-      icon: DoorOpen,
-      roles: ['ADMIN']
+      icon: DoorOpen
     },
     {
       to: '/param/sessions',
       label: 'Séances',
-      icon: Calendar,
-      roles: ['ADMIN']
+      icon: Calendar
     }
   ];
 
-  const filteredMenu = menuItems.filter(item => !user || item.roles.includes(user.role));
-  const filteredParams = paramItems.filter(item => !user || item.roles.includes(user.role));
+  const filteredMenu = menuItems.filter(item => item.visible);
+  const filteredParams = (!user || user.role === 'ADMIN' || user.accessParametrage) ? paramItems : [];
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${

@@ -7,6 +7,9 @@ export interface User {
   name: string;
   role: string;
   tenantId: string;
+  accessCaisse?: boolean;
+  accessParametrage?: boolean;
+  accessReservations?: boolean;
 }
 
 interface AuthContextType {

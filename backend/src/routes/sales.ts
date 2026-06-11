@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import db from '../services/db';
-import { authMiddleware } from '../middlewares/auth';
+import { authMiddleware, permissionMiddleware } from '../middlewares/auth';
 import { z } from 'zod';
 
 const router = Router();
@@ -44,7 +44,7 @@ router.get('/', async (req, res, next) => {
 });
 
 // POST process sale
-router.post('/', async (req, res, next) => {
+router.post('/', permissionMiddleware('accessCaisse'), async (req, res, next) => {
   try {
     const tenantId = req.user!.tenantId;
     const userId = req.user!.userId;

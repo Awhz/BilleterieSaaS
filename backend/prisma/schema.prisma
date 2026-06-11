@@ -8,16 +8,31 @@ generator client {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  role         String   @default("ADMIN") // ADMIN, CASHIER
-  tenantId     String   @default("default-tenant") // Prep for multi-tenancy
-  sales        Sale[]
+  id                 String   @id @default(uuid())
+  email              String   @unique
+  passwordHash       String
+  name               String
+  role               String   @default("ADMIN") // ADMIN, CASHIER
+  tenantId           String   @default("default-tenant") // Prep for multi-tenancy
+  
+  // Permissions fines
+  accessCaisse       Boolean  @default(true)
+  accessParametrage  Boolean  @default(true)
+  accessReservations Boolean  @default(true)
+
+  sales              Sale[]
   reservationFolders ReservationFolder[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Tenant {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ProductFamily {

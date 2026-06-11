@@ -37,3 +37,20 @@ export function roleMiddleware(roles: string[]) {
     next();
   };
 }
+
+export function permissionMiddleware(permission: 'accessCaisse' | 'accessParametrage' | 'accessReservations') {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    // Tenant Admins (role === 'ADMIN') bypass all rights checks (they are the SU and have all rights)
+    if (req.user.role === 'ADMIN') {
+      return next();
+    }
+    // Check specific permission from token
+    if (!req.user[permission]) {
+      return res.status(403).json({ error: `Access denied: missing ${permission} permission` });
+    }
+    next();
+  };
+}

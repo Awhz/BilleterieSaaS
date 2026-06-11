@@ -7,6 +7,9 @@ export interface TokenPayload {
   email: string;
   role: string;
   tenantId: string;
+  accessCaisse: boolean;
+  accessParametrage: boolean;
+  accessReservations: boolean;
 }
 
 export function generateToken(payload: TokenPayload): string {

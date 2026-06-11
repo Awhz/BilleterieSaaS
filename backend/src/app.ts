@@ -9,6 +9,7 @@ import roomRoutes from './routes/rooms';
 import sessionRoutes from './routes/sessions';
 import contactRoutes from './routes/contacts';
 import reservationFolderRoutes from './routes/reservationFolders';
+import userRoutes from './routes/users';
 import { errorHandler } from './middlewares/errorHandler';
 
 const app = express();
@@ -32,6 +33,7 @@ app.use('/api/rooms', roomRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/reservation-folders', reservationFolderRoutes);
+app.use('/api/users', userRoutes);
 
 // Global Error Handler
 app.use(errorHandler);
